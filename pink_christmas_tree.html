@@ -1,0 +1,2817 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="--bg-core: #061d22; --bg-mid: #030e12; --pink-main: #5ef0e6; --pink-deep: #19bec0; --pink-soft: #d9fffc; --sig-glow: rgba(94, 240, 230, 0.56); --aura-color: rgba(64, 224, 218, 0.13); --sig-grad: linear-gradient(135deg, #ffffff 0%, #dcfffd 38%, #6cf2ea 76%, #d2fffc 100%);"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNDkyMjc5OTk3MTYxOTUxNzcxNSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzk0MzNiZTgyZTI4MDI3ZWNfOGQ3ZmMzZWJfcGlua19jaHJpc3RtYXNfdHJlZS5odG1sLTE1MyJ9LCJleHAiOjE3OTcxMzgwOTAsImlhdCI6MTc5NzEzNDQ5MCwiYWxnIjoiUlMyNTYifQ.E5ZkQW6usH4qOcZfwkZJr0-apFI6Mju2FIY3Ufeeha2at1aZoz4X8FqctVEpvmFS0K3vrNf2CatE5xF816CuGHtTaScAGtgIAgrXCvKx5G9gs6eZGvHcrn_nSpWx_Q6z6jmr9te_mKrmOIX9MNm9Oxfh8YB026GthshAB7mgWG_FrQIDHqiG_M8ABYQ_9KMeJ3PxOuq8Hl3mNhiVJa6FA2feNFggwtS8ts4mVIyChn7n6DBv3nOX9HZUk5NCph2Pjnurliq9yzEq0UhmOI2OLMwvbuyT5giXv5lgvsw-4BxOvZ96e8rHqyL1cRcA6Rn0aaFucMNIwADmqawj7vRphQ","c_9433be82e28027ec_8d7fc3eb_pink_christmas_tree.html-153")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>粉色粒子立体圣诞树 · Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet" media="all" onload="this.media='all'">
+  <style>
+    :root {
+      --bg-core: #190716;
+      --bg-mid: #0c030d;
+      --bg-edge: #040107;
+      --pink-soft: #ffd6e8;
+      --pink-main: #ff7eb6;
+      --pink-deep: #ff4b93;
+      --sig-grad: linear-gradient(135deg, #ffffff 0%, #ffe3f1 36%, #ff9ec9 76%, #ffd9ec 100%);
+      --sig-glow: rgba(255, 126, 182, 0.58);
+      --aura-color: rgba(255, 105, 180, 0.12);
+      --glass-bg: rgba(34, 14, 30, 0.56);
+      --glass-border: rgba(255, 182, 217, 0.26);
+      --glass-border-focus: rgba(255, 148, 200, 0.66);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, var(--bg-core) 0%, var(--bg-mid) 50%, var(--bg-edge) 100%);
+      color: #fff5fa;
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.7s ease;
+    }
+
+    #scene-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      z-index: 1;
+    }
+
+    #scene-container.on-tree {
+      cursor: pointer;
+    }
+
+    #scene-container.dragging {
+      cursor: grabbing;
+    }
+
+    #treeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 40% 52% at 62% 52%, var(--aura-color) 0%, transparent 72%),
+        radial-gradient(ellipse 28% 28% at 18% 44%, var(--aura-color) 0%, transparent 70%);
+      z-index: 2;
+      opacity: 0;
+      transition: background 0.7s ease, opacity 1.1s ease;
+    }
+
+    .ambient-glow.visible {
+      opacity: 1;
+    }
+
+    /* Left Signature Overlay */
+    .signature-panel {
+      position: fixed;
+      left: clamp(22px, 6vw, 88px);
+      top: 44%;
+      transform: translateY(-46%);
+      z-index: 10;
+      max-width: min(44vw, 520px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.15s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .signature-panel.revealed {
+      opacity: 1;
+      transform: translateY(-50%);
+    }
+
+    .signature-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 240, 0.76);
+      margin-bottom: 12px;
+      font-weight: 400;
+    }
+
+    .signature-kicker .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pink-main);
+      box-shadow: 0 0 10px var(--pink-main), 0 0 20px var(--pink-soft);
+      animation: pulseDot 2.8s ease-in-out infinite;
+      transition: background 0.45s ease, box-shadow 0.45s ease;
+    }
+
+    .signature-text {
+      font-family: 'Great Vibes', 'Snell Roundhand', 'Apple Chancery', 'Segoe Script', 'Brush Script MT', 'Georgia', serif;
+      font-style: italic;
+      font-size: clamp(2.8rem, 6.2vw, 5.4rem);
+      font-weight: 400;
+      line-height: 1.16;
+      letter-spacing: 0.02em;
+      background: var(--sig-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 14px var(--sig-glow))
+              drop-shadow(0 0 34px var(--sig-glow));
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      animation: floatSignature 5.2s ease-in-out infinite;
+      padding: 6px 6px 10px 2px;
+      transition: filter 0.45s ease;
+    }
+
+    .signature-text.is-cjk {
+      font-family: 'Ma Shan Zheng', 'STKaiti', 'KaiTi', 'Kaiti SC', 'Songti SC', serif;
+      font-style: normal;
+      font-size: clamp(2.3rem, 5.2vw, 4.3rem);
+      line-height: 1.28;
+      letter-spacing: 0.06em;
+    }
+
+    .signature-flourish {
+      margin-top: 8px;
+      width: clamp(135px, 22vw, 240px);
+      height: 18px;
+      opacity: 0.88;
+      filter: drop-shadow(0 0 8px var(--sig-glow));
+    }
+
+    /* Top-right controls */
+    .top-controls {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .theme-badge {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff3fa;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .theme-badge:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .theme-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pink-main);
+      box-shadow: 0 0 10px var(--pink-main);
+      flex-shrink: 0;
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--pink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--glass-border-focus);
+      box-shadow: 0 0 18px var(--sig-glow);
+    }
+
+    .icon-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.72);
+      color: #ffffff;
+      box-shadow: 0 0 20px var(--sig-glow);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Bottom Floating Customization Bar */
+    .control-dock {
+      position: fixed;
+      left: clamp(20px, 6vw, 88px);
+      bottom: 26px;
+      z-index: 20;
+      width: min(460px, calc(100vw - 40px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .control-dock.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .control-dock.hidden-ui {
+      opacity: 0 !important;
+      transform: translateY(18px) !important;
+      pointer-events: none !important;
+    }
+
+    .input-shell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 6px 6px 16px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        0 10px 32px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 220, 238, 0.14);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .input-shell:focus-within {
+      border-color: var(--glass-border-focus);
+      box-shadow:
+        0 10px 34px rgba(0, 0, 0, 0.48),
+        0 0 24px var(--sig-glow),
+        inset 0 1px 0 rgba(255, 220, 238, 0.2);
+    }
+
+    .greeting-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #fff7fb;
+      font-size: 14px;
+      font-family: inherit;
+      padding: 8px 0;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .greeting-input::placeholder {
+      color: rgba(255, 220, 238, 0.5);
+    }
+
+    .action-btn {
+      flex-shrink: 0;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--pink-main) 0%, var(--pink-deep) 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px var(--sig-glow);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.4s ease;
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .action-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-left: 6px;
+    }
+
+    .preset-chip {
+      border: 1px solid rgba(255, 220, 238, 0.22);
+      background: rgba(255, 220, 238, 0.08);
+      color: rgba(255, 232, 244, 0.86);
+      font-size: 12px;
+      font-family: inherit;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .preset-chip:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.52);
+      color: #ffffff;
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: rgba(255, 220, 238, 0.58);
+      padding-left: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(24, 10, 26, 0.88);
+      border: 1px solid var(--glass-border-focus);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff2fa;
+      font-size: 13px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px var(--sig-glow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Share Guide Modal */
+    .share-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(6, 2, 10, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .share-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .share-modal {
+      width: min(420px, 100%);
+      border-radius: 22px;
+      background: rgba(24, 10, 26, 0.94);
+      border: 1px solid var(--glass-border-focus);
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.6), 0 0 36px var(--sig-glow);
+      padding: 22px 22px 20px;
+      color: #fff4fa;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.25s ease;
+    }
+
+    .share-modal-backdrop.open .share-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .share-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .share-modal-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #ffeaf5;
+    }
+
+    .modal-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 220, 238, 0.28);
+      background: transparent;
+      color: #ffe0f0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .share-modal-desc {
+      font-size: 13px;
+      line-height: 1.65;
+      color: rgba(255, 232, 244, 0.84);
+      margin-bottom: 16px;
+    }
+
+    .share-modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-primary-btn,
+    .modal-secondary-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s ease, filter 0.2s ease, background 0.2s ease;
+    }
+
+    .modal-primary-btn {
+      border: none;
+      background: linear-gradient(135deg, var(--pink-main) 0%, var(--pink-deep) 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 20px var(--sig-glow);
+    }
+
+    .modal-secondary-btn {
+      border: 1px solid rgba(255, 220, 238, 0.3);
+      background: rgba(255, 220, 238, 0.08);
+      color: #ffeaf5;
+    }
+
+    @keyframes floatSignature {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.65; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Mobile / narrow screens */
+    @media (max-width: 768px) {
+      .signature-panel {
+        left: 20px;
+        top: 22px;
+        transform: translateY(8px);
+        max-width: calc(100vw - 160px);
+      }
+
+      .signature-panel.revealed {
+        transform: translateY(0);
+      }
+
+      .signature-kicker {
+        margin-bottom: 5px;
+        font-size: 10px;
+      }
+
+      .signature-text {
+        font-size: clamp(2.1rem, 9.2vw, 3.2rem);
+      }
+
+      .signature-text.is-cjk {
+        font-size: clamp(1.85rem, 8vw, 2.8rem);
+      }
+
+      .signature-flourish {
+        margin-top: 4px;
+        width: 128px;
+      }
+
+      .top-controls {
+        top: 16px;
+        right: 14px;
+        gap: 6px;
+      }
+
+      .theme-badge {
+        height: 34px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .control-dock {
+        left: 50%;
+        transform: translateX(-50%) translateY(16px);
+        bottom: 62px;
+        width: calc(100vw - 32px);
+      }
+
+      .control-dock.revealed {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .control-dock.hidden-ui {
+        transform: translateX(-50%) translateY(18px) !important;
+      }
+
+      .preset-row {
+        justify-content: flex-start;
+      }
+
+      .hint-text {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="scene-container" aria-label="3D 粒子蜡烛开场与粉色粒子立体圣诞树互动场景" class="on-tree">
+    <canvas id="treeCanvas" width="1422" height="1242"></canvas>
+  </div>
+  <div id="ambientGlow" class="ambient-glow"></div>
+
+  <header id="signaturePanel" class="signature-panel">
+    <div class="signature-kicker">
+      <span class="dot"></span>
+      <span>WINTER WISHES</span>
+    </div>
+    <h1 id="signatureDisplay" class="signature-text">Merry Christmas</h1>
+    <svg class="signature-flourish" viewBox="0 0 240 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M4 11 C46 16, 92 4, 134 9 C168 13, 202 6, 234 8" stroke="url(#pinkLine)" stroke-width="1.4" stroke-linecap="round"></path>
+      <path d="M122 2 L123.6 6.4 L128 8 L123.6 9.6 L122 14 L120.4 9.6 L116 8 L120.4 6.4 Z" fill="#fff0f8"></path>
+      <defs>
+        <linearGradient id="pinkLine" x1="4" y1="9" x2="234" y2="9" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"></stop>
+          <stop offset="45%" stop-color="#ffffff" stop-opacity="0.92"></stop>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"></stop>
+        </linearGradient>
+      </defs>
+    </svg>
+  </header>
+
+  <div class="top-controls">
+    <button id="themeBadgeBtn" class="theme-badge" type="button" title="点击切换圣诞树颜色" aria-label="切换圣诞树颜色">
+      <span class="theme-swatch"></span>
+      <span id="themeNameLabel">薄荷冰青</span>
+    </button>
+    <button id="replayBtn" class="icon-btn" type="button" title="重播蜡烛开场动画" aria-label="重播蜡烛开场动画">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+    </button>
+    <button id="musicBtn" class="icon-btn" type="button" title="开启/关闭八音盒铃声" aria-label="开启或关闭八音盒铃声">
+      <svg viewBox="0 0 24 24">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+    </button>
+    <button id="toggleUiBtn" class="icon-btn" type="button" title="隐藏/显示输入框" aria-label="隐藏或显示输入框">
+      <svg id="eyeIcon" viewBox="0 0 24 24">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <section id="controlDock" class="control-dock" aria-label="自定义祝福文字与分享">
+    <div class="input-shell">
+      <input id="greetingInput" class="greeting-input" type="text" maxlength="48" value="Merry Christmas" placeholder="输入你想改的祝福语，例如 Merry Christmas..." aria-label="自定义签名文字">
+      <button id="shareBtn" class="action-btn" type="button">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>保存 / 分享</span>
+      </button>
+    </div>
+    <div class="preset-row">
+      <button class="preset-chip" type="button" data-text="Merry Christmas">Merry Christmas</button>
+      <button class="preset-chip" type="button" data-text="圣诞快乐">圣诞快乐</button>
+      <button class="preset-chip" type="button" data-text="To My Favorite Person">To My Favorite Person</button>
+      <button class="preset-chip" type="button" data-text="愿你平安喜乐">愿你平安喜乐</button>
+    </div>
+    <div class="hint-text">触碰圣诞树身粒子螺旋散开并换色 · 松手旋回汇聚 · 拖动空白处旋转视角</div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">已切换颜色：薄荷冰青 (7/8)</div>
+
+  <div id="shareModalBackdrop" class="share-modal-backdrop" aria-hidden="false">
+    <div class="share-modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <div class="share-modal-header">
+        <h2 id="shareModalTitle" class="share-modal-title">保存或生成可分享链接</h2>
+        <button id="closeShareModalBtn" class="modal-close-btn" type="button" aria-label="关闭">×</button>
+      </div>
+      <p id="shareModalDesc" class="share-modal-desc">
+        当前处于本地或预览环境，直接复制地址无法在外部打开。你可以下载已写入专属祝福语的独立网页发给朋友，或把文件上传到 Netlify Drop / GitHub Pages 等平台后自动生成公网链接。
+      </p>
+      <div class="share-modal-actions">
+        <button id="downloadHtmlBtn" class="modal-primary-btn" type="button">下载专属网页（含当前祝福语）</button>
+        <button id="copySourceBtn" class="modal-secondary-btn" type="button">复制完整网页代码</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_TEXT = "Merry Christmas";
+      const signaturePanel = document.getElementById('signaturePanel');
+      const signatureDisplay = document.getElementById('signatureDisplay');
+      const ambientGlow = document.getElementById('ambientGlow');
+      const greetingInput = document.getElementById('greetingInput');
+      const shareBtn = document.getElementById('shareBtn');
+      const toggleUiBtn = document.getElementById('toggleUiBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const controlDock = document.getElementById('controlDock');
+      const musicBtn = document.getElementById('musicBtn');
+      const themeBadgeBtn = document.getElementById('themeBadgeBtn');
+      const themeNameLabel = document.getElementById('themeNameLabel');
+      const toastEl = document.getElementById('toast');
+      const sceneContainer = document.getElementById('scene-container');
+      const canvas = document.getElementById('treeCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const shareModalBackdrop = document.getElementById('shareModalBackdrop');
+      const closeShareModalBtn = document.getElementById('closeShareModalBtn');
+      const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+      const copySourceBtn = document.getElementById('copySourceBtn');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2000);
+      }
+
+      function hasCJK(str) {
+        return /[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(str);
+      }
+
+      function isRealPublicUrl() {
+        try {
+          const loc = window.location;
+          if (loc.protocol !== 'https:' && loc.protocol !== 'http:') return false;
+          const host = (loc.hostname || '').toLowerCase();
+          if (!host || host === 'localhost' || host === '127.0.0.1') return false;
+          if (
+            host.includes('googleusercontent') ||
+            host.includes('webcontainer') ||
+            host.includes('sandbox') ||
+            host.includes('scf.usercontent')
+          ) {
+            return false;
+          }
+          if (window.self !== window.top) return false;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function applyGreetingText(rawText, syncUrl) {
+        const clean = (rawText || '').trim();
+        const finalText = clean.length > 0 ? clean : DEFAULT_TEXT;
+        signatureDisplay.textContent = finalText;
+        signatureDisplay.classList.toggle('is-cjk', hasCJK(finalText));
+
+        if (syncUrl && isRealPublicUrl()) {
+          try {
+            const url = new URL(window.location.href);
+            if (finalText === DEFAULT_TEXT) {
+              url.searchParams.delete('text');
+            } else {
+              url.searchParams.set('text', finalText);
+            }
+            window.history.replaceState(null, '', url.toString());
+          } catch (e) {
+            // Ignore restricted origin
+          }
+        }
+      }
+
+      function getInitialTextFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const queryText = params.get('text');
+          if (queryText && queryText.trim()) return queryText.trim().slice(0, 48);
+          if (window.location.hash && window.location.hash.startsWith('#text=')) {
+            const hashText = decodeURIComponent(window.location.hash.slice(6));
+            if (hashText && hashText.trim()) return hashText.trim().slice(0, 48);
+          }
+        } catch (e) {
+          // Ignore URL parse error
+        }
+        return DEFAULT_TEXT;
+      }
+
+      function copyTextFallback(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function buildCustomizedHtml(customText) {
+        const escaped = customText
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+        const jsSafe = JSON.stringify(customText);
+        let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        html = html.replace(/const DEFAULT_TEXT = [^;]+;/, 'const DEFAULT_TEXT = ' + jsSafe + ';');
+        html = html.replace(/(id="greetingInput"[^>]*value=")[^"]*(")/, '$1' + escaped + '$2');
+        html = html.replace(/(id="signatureDisplay"[^>]*>)[^<]*(<\/h1>)/, '$1' + escaped + '$2');
+        html = html.replace(/class="share-modal-backdrop"/g, 'class="share-modal-backdrop"');
+        html = html.replace(/class="toast"/g, 'class="toast"');
+        html = html.replace(/class="signature-panel"/g, 'class="signature-panel"');
+        html = html.replace(/class="control-dock"/g, 'class="control-dock"');
+        html = html.replace(/class="ambient-glow"/g, 'class="ambient-glow"');
+        return html;
+      }
+
+      function openShareModal() {
+        shareModalBackdrop.classList.add('open');
+        shareModalBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeShareModal() {
+        shareModalBackdrop.classList.remove('open');
+        shareModalBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      closeShareModalBtn.addEventListener('click', closeShareModal);
+      shareModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === shareModalBackdrop) closeShareModal();
+      });
+
+      downloadHtmlBtn.addEventListener('click', () => {
+        const currentText = (greetingInput.value || '').trim() || DEFAULT_TEXT;
+        const html = buildCustomizedHtml(currentText);
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pink_christmas_tree.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        closeShareModal();
+        showToast('已下载专属圣诞树网页');
+      });
+
+      copySourceBtn.addEventListener('click', () => {
+        const currentText = (greetingInput.value || '').trim() || DEFAULT_TEXT;
+        const html = buildCustomizedHtml(currentText);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(html).then(
+            () => {
+              closeShareModal();
+              showToast('已复制完整网页代码');
+            },
+            () => {
+              const ok = copyTextFallback(html);
+              closeShareModal();
+              showToast(ok ? '已复制完整网页代码' : '请使用下载按钮保存网页');
+            }
+          );
+        } else {
+          const ok = copyTextFallback(html);
+          closeShareModal();
+          showToast(ok ? '已复制完整网页代码' : '请使用下载按钮保存网页');
+        }
+      });
+
+      shareBtn.addEventListener('click', () => {
+        const currentText = (greetingInput.value || '').trim() || DEFAULT_TEXT;
+        if (isRealPublicUrl()) {
+          let shareUrl = '';
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('text', currentText);
+            shareUrl = url.toString();
+          } catch (e) {
+            shareUrl = '?text=' + encodeURIComponent(currentText);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(
+              () => showToast('已复制定制祝福链接'),
+              () => {
+                const ok = copyTextFallback(shareUrl);
+                showToast(ok ? '已复制定制祝福链接' : '链接已更新到地址栏');
+              }
+            );
+          } else {
+            const ok = copyTextFallback(shareUrl);
+            showToast(ok ? '已复制定制祝福链接' : '链接已更新到地址栏');
+          }
+        } else {
+          openShareModal();
+        }
+      });
+
+      const initialText = getInitialTextFromUrl();
+      greetingInput.value = initialText;
+      applyGreetingText(initialText, false);
+
+      greetingInput.addEventListener('input', (e) => {
+        applyGreetingText(e.target.value, true);
+      });
+
+      document.querySelectorAll('.preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const text = chip.getAttribute('data-text') || DEFAULT_TEXT;
+          greetingInput.value = text;
+          applyGreetingText(text, true);
+        });
+      });
+
+      let uiHidden = false;
+      toggleUiBtn.addEventListener('click', () => {
+        uiHidden = !uiHidden;
+        controlDock.classList.toggle('hidden-ui', uiHidden);
+        toggleUiBtn.classList.toggle('active', uiHidden);
+      });
+
+      // Gentle Web Audio API Music Box ("We Wish You a Merry Christmas")
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicTimer = null;
+      let noteIndex = 0;
+
+      const melody = [
+        { f: 392.0, d: 0.42 }, { f: 523.25, d: 0.42 }, { f: 523.25, d: 0.22 }, { f: 587.33, d: 0.22 },
+        { f: 523.25, d: 0.22 }, { f: 493.88, d: 0.22 }, { f: 440.0, d: 0.42 }, { f: 440.0, d: 0.42 },
+        { f: 440.0, d: 0.42 }, { f: 587.33, d: 0.42 }, { f: 587.33, d: 0.22 }, { f: 659.25, d: 0.22 },
+        { f: 587.33, d: 0.22 }, { f: 523.25, d: 0.22 }, { f: 493.88, d: 0.42 }, { f: 392.0, d: 0.42 },
+        { f: 392.0, d: 0.42 }, { f: 659.25, d: 0.42 }, { f: 659.25, d: 0.22 }, { f: 698.46, d: 0.22 },
+        { f: 659.25, d: 0.22 }, { f: 587.33, d: 0.22 }, { f: 523.25, d: 0.42 }, { f: 440.0, d: 0.42 },
+        { f: 392.0, d: 0.22 }, { f: 392.0, d: 0.22 }, { f: 440.0, d: 0.42 }, { f: 587.33, d: 0.42 },
+        { f: 493.88, d: 0.42 }, { f: 523.25, d: 0.84 }
+      ];
+
+      function playMusicBoxNote(freq) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const overGain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+        overGain.gain.setValueAtTime(0.0001, now);
+        overGain.gain.exponentialRampToValueAtTime(0.024, now + 0.01);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        osc.connect(gain);
+        overtone.connect(overGain);
+        overGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + 1.4);
+        overtone.stop(now + 0.5);
+      }
+
+      function scheduleNextNote() {
+        if (!musicPlaying) return;
+        const note = melody[noteIndex % melody.length];
+        playMusicBoxNote(note.f);
+        noteIndex++;
+        musicTimer = setTimeout(scheduleNextNote, note.d * 1000);
+      }
+
+      musicBtn.addEventListener('click', () => {
+        if (!musicPlaying) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) {
+            showToast('当前环境不支持音频播放');
+            return;
+          }
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          musicPlaying = true;
+          musicBtn.classList.add('active');
+          scheduleNextNote();
+          showToast('已开启圣诞八音盒');
+        } else {
+          musicPlaying = false;
+          clearTimeout(musicTimer);
+          musicBtn.classList.remove('active');
+          showToast('已关闭八音盒');
+        }
+      });
+
+      // ================================================================
+      // 8 RICH COLOR THEMES (Crisp pinpoint colors + tight halo sprites)
+      // ================================================================
+      function makeHaloSprite(coreColor, midColor, outerColor, size) {
+        const s = document.createElement('canvas');
+        s.width = size;
+        s.height = size;
+        const c = s.getContext('2d');
+        const h = size / 2;
+        const g = c.createRadialGradient(h, h, 0, h, h, h);
+        g.addColorStop(0.0, coreColor);
+        g.addColorStop(0.18, midColor);
+        g.addColorStop(0.45, outerColor);
+        g.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = g;
+        c.fillRect(0, 0, size, size);
+        return s;
+      }
+
+      const flameHaloSprite = makeHaloSprite('#ffffff', 'rgba(255, 224, 152, 0.9)', 'rgba(255, 148, 48, 0.25)', 128);
+
+      const COLOR_THEMES = [
+        {
+          name: '樱花粉',
+          bgCore: '#190716',
+          bgMid: '#0c030d',
+          main: '#ff7eb6',
+          deep: '#ff4b93',
+          soft: '#ffd6e8',
+          glow: 'rgba(255, 126, 182, 0.58)',
+          aura: 'rgba(255, 105, 180, 0.12)',
+          sigGrad: 'linear-gradient(135deg, #ffffff 0%, #ffe3f1 36%, #ff9ec9 76%, #ffd9ec 100%)',
+          dots: ['#ffd6e8', '#ff85c0', '#ff4590', '#fff4f9'],
+          halo: makeHaloSprite('#ffffff', 'rgba(255, 224, 240, 0.92)', 'rgba(255, 118, 184, 0.34)', 96),
+          orb: makeHaloSprite('#ffffff', 'rgba(255, 232, 244, 0.95)', 'rgba(255, 128, 190, 0.3)', 32)
+        },
+        {
+          name: '冰晶蓝',
+          bgCore: '#061529',
+          bgMid: '#030a16',
+          main: '#66d0ff',
+          deep: '#2e8bff',
+          soft: '#d8f4ff',
+          glow: 'rgba(102, 208, 255, 0.58)',
+          aura: 'rgba(64, 176, 255, 0.13)',
+          sigGrad: 'linear-gradient(135deg, #ffffff 0%, #ddf6ff 38%, #7cd5ff 78%, #ccefff 100%)',
+          dots: ['#d6f4ff', '#6ed2ff', '#2b8aff', '#f2fbff'],
+          halo: makeHaloSprite('#ffffff', 'rgba(218, 244, 255, 0.92)', 'rgba(84, 196, 255, 0.34)', 96),
+          orb: makeHaloSprite('#ffffff', 'rgba(224, 248, 255, 0.95)', 'rgba(92, 200, 255, 0.3)', 32)
+        },
+        {
+          name: '星河紫',
+          bgCore: '#170929',
+          bgMid: '#0a0415',
+          main: '#c580ff',
+          deep: '#8e44ff',
+          soft: '#efd9ff',
+          glow: 'rgba(197, 128, 255, 0.58)',
+          aura: 'rgba(168, 92, 255, 0.14)',
+          sigGrad: 'linear-gradient(135deg, #ffffff 0%, #f1e0ff 38%, #cc8cff 76%, #ffdbf8 100%)',
+          dots: ['#efd9ff', '#c782ff', '#8d42ff', '#fbf2ff'],
+          halo: makeHaloSprite('#ffffff', 'rgba(240, 220, 255, 0.92)', 'rgba(182, 114, 255, 0.34)', 96),
+          orb: makeHaloSprite('#ffffff', 'rgba(244, 228, 255, 0.95)', 'rgba(190, 122, 255, 0.3)', 32)
+        },
+        {
+          name: '香槟金',
+          bgCore: '#1f1506',
+          bgMid: '#100a03',
+          main: '#ffd066',
+          deep: '#f49d2a',
+          soft: '#fff4d1',
+          glow: 'rgba(255, 208, 102, 0.58)',
+          aura: 'rgba(255, 192, 72, 0.13)',
+          sigGrad: 'linear-gradient(135deg, #ffffff 0%, #fff4cc 36%, #ffd26b 76%, #ffeab8 100%)',
+          dots: ['#fff2cc', '#ffd264', '#f29c24', '#fffbf0'],
+          halo: makeHaloSprite('#ffffff', 'rgba(255, 244, 208, 0.92)', 'rgba(255, 196, 86, 0.34)', 96),
+          orb: makeHaloSprite('#ffffff', 'rgba(255, 246, 218, 0.95)', 'rgba(255, 202, 92, 0.3)', 32)
+        },
+        {
+          name: '极光绿',
+          bgCore: '#061f19',
+          bgMid: '#030f0d',
+          main: '#4de8b0',
+          deep: '#0fb884',
+          soft: '#d6fff0',
+          glow: 'rgba(77, 232, 176, 0.56)',
+          aura: 'rgba(42, 216, 158, 0.13)',
+          sigGrad: 'linear-gradient(135deg, #ffffff 0%, #d8fff0 38%, #64f0bc 76%, #d2ffea 100%)',
+          dots: ['#d4ffef', '#54ebb4', '#0eb884', '#f2fff9'],
+          halo: makeHaloSprite('#ffffff', 'rgba(214, 255, 238, 0.92)', 'rgba(76, 232, 176, 0.34)', 96),
+          orb: makeHaloSprite('#ffffff', 'rgba(222, 255, 242, 0.95)', 'rgba(84, 236, 180, 0.3)', 32)
+        },
+        {
+          name: '蜜桃珊瑚',
+          bgCore: '#240c0e',
+          bgMid: '#120507',
+          main: '#ff8e72',
+          deep: '#ff5268',
+          soft: '#ffe2d6',
+          glow: 'rgba(255, 142, 114, 0.58)',
+          aura: 'rgba(255, 118, 96, 0.13)',
+          sigGrad: 'linear-gradient(135deg, #ffffff 0%, #ffe6db 38%, #ff9c82 76%, #ffd6c9 100%)',
+          dots: ['#ffe0d4', '#ff9074', '#ff4d66', '#fff5f0'],
+          halo: makeHaloSprite('#ffffff', 'rgba(255, 232, 222, 0.92)', 'rgba(255, 134, 108, 0.34)', 96),
+          orb: makeHaloSprite('#ffffff', 'rgba(255, 238, 230, 0.95)', 'rgba(255, 142, 114, 0.3)', 32)
+        },
+        {
+          name: '薄荷冰青',
+          bgCore: '#061d22',
+          bgMid: '#030e12',
+          main: '#5ef0e6',
+          deep: '#19bec0',
+          soft: '#d9fffc',
+          glow: 'rgba(94, 240, 230, 0.56)',
+          aura: 'rgba(64, 224, 218, 0.13)',
+          sigGrad: 'linear-gradient(135deg, #ffffff 0%, #dcfffd 38%, #6cf2ea 76%, #d2fffc 100%)',
+          dots: ['#d4fffc', '#62f2ea', '#14bcc2', '#f2fffe'],
+          halo: makeHaloSprite('#ffffff', 'rgba(218, 255, 252, 0.92)', 'rgba(84, 238, 232, 0.34)', 96),
+          orb: makeHaloSprite('#ffffff', 'rgba(226, 255, 253, 0.95)', 'rgba(92, 240, 234, 0.3)', 32)
+        },
+        {
+          name: '幻彩极光',
+          bgCore: '#170a24',
+          bgMid: '#090412',
+          main: '#ff8ad4',
+          deep: '#78b4ff',
+          soft: '#ffe6f7',
+          glow: 'rgba(255, 148, 218, 0.58)',
+          aura: 'rgba(165, 130, 255, 0.13)',
+          sigGrad: 'linear-gradient(135deg, #ffffff 0%, #ffd6ef 30%, #9ce8ff 64%, #ffe8a8 100%)',
+          isRainbow: true,
+          dots: ['#ff85c8', '#70d6ff', '#ffd670', '#c892ff', '#6cf2c2', '#fff7fc'],
+          halo: makeHaloSprite('#ffffff', 'rgba(255, 236, 250, 0.92)', 'rgba(160, 216, 255, 0.34)', 96),
+          orb: makeHaloSprite('#ffffff', 'rgba(255, 242, 252, 0.95)', 'rgba(182, 216, 255, 0.3)', 32)
+        }
+      ];
+
+      let currentThemeIndex = 0;
+
+      function applyTheme(index, notify) {
+        currentThemeIndex = ((index % COLOR_THEMES.length) + COLOR_THEMES.length) % COLOR_THEMES.length;
+        const th = COLOR_THEMES[currentThemeIndex];
+        const root = document.documentElement.style;
+        root.setProperty('--bg-core', th.bgCore);
+        root.setProperty('--bg-mid', th.bgMid);
+        root.setProperty('--pink-main', th.main);
+        root.setProperty('--pink-deep', th.deep);
+        root.setProperty('--pink-soft', th.soft);
+        root.setProperty('--sig-glow', th.glow);
+        root.setProperty('--aura-color', th.aura);
+        root.setProperty('--sig-grad', th.sigGrad);
+        themeNameLabel.textContent = th.name;
+        if (notify) {
+          showToast('已切换颜色：' + th.name + ' (' + (currentThemeIndex + 1) + '/' + COLOR_THEMES.length + ')');
+        }
+      }
+
+      applyTheme(0, false);
+
+      // ================================================================
+      // 1. LARGE CENTERED 3D PARTICLE CANDLE + FLAME + CURLING SMOKE
+      // ================================================================
+      const CANDLE_RADIUS = 52;
+      const CANDLE_HEIGHT = 250;
+      const CANDLE_TOP_Y = -98;
+      const CANDLE_BASE_Y = CANDLE_TOP_Y + CANDLE_HEIGHT;
+
+      const candleParticles = [];
+      // Cylinder body + top rim + glowing base wax puddle (2600 crisp dots)
+      for (let i = 0; i < 2600; i++) {
+        let cx, cy, cz, yNorm, cColor, size, alpha;
+        if (i < 2100) {
+          // Cylinder wall (denser near rim & front silhouette)
+          yNorm = Math.random();
+          const angle = Math.random() * Math.PI * 2;
+          const r = CANDLE_RADIUS * (0.9 + Math.random() * 0.1);
+          cx = Math.cos(angle) * r;
+          cy = CANDLE_TOP_Y + yNorm * CANDLE_HEIGHT;
+          cz = Math.sin(angle) * r;
+          // Warm glow near top of candle, silver-white champagne along cylinder
+          cColor = yNorm < 0.22 ? '#fff4d6' : (Math.random() < 0.5 ? '#f5f2f8' : '#ffdce8');
+          size = 1.15 + Math.random() * 1.15;
+          alpha = 0.45 + 0.5 * (1 - yNorm * 0.35);
+        } else if (i < 2320) {
+          // Top wax rim & subtle hollow crown
+          yNorm = 0;
+          const angle = Math.random() * Math.PI * 2;
+          const r = CANDLE_RADIUS * Math.pow(Math.random(), 0.4);
+          cx = Math.cos(angle) * r;
+          cy = CANDLE_TOP_Y + Math.sin(angle * 3) * 2.5 + (Math.random() - 0.5) * 3;
+          cz = Math.sin(angle) * r;
+          cColor = '#fff7e2';
+          size = 1.2 + Math.random() * 1.1;
+          alpha = 0.72;
+        } else {
+          // Soft base wax stardust ring
+          yNorm = 1;
+          const angle = Math.random() * Math.PI * 2;
+          const r = CANDLE_RADIUS * (1.02 + Math.random() * 0.95);
+          cx = Math.cos(angle) * r;
+          cy = CANDLE_BASE_Y + (Math.random() - 0.5) * 5;
+          cz = Math.sin(angle) * r;
+          cColor = Math.random() < 0.5 ? '#ffe6f0' : '#d8d2e2';
+          size = 1.0 + Math.random() * 1.0;
+          alpha = 0.38 * (1 - (r - CANDLE_RADIUS) / (CANDLE_RADIUS * 1.1));
+        }
+
+        // Cosmic nebula scatter target for Phase 3 (00:03 -> 00:04 explosion!)
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const dist = 110 + Math.random() * 340;
+        candleParticles.push({
+          homeX: cx, homeY: cy, homeZ: cz,
+          x: cx, y: cy, z: cz,
+          vx: 0, vy: 0, vz: 0,
+          nx: Math.sin(phi) * Math.cos(theta) * dist * 1.25,
+          ny: Math.cos(phi) * dist * 0.62 + 10,
+          nz: Math.sin(phi) * Math.sin(theta) * dist,
+          yNorm,
+          delay: yNorm * 0.32 + Math.random() * 0.16,
+          color: cColor,
+          size,
+          alpha,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Teardrop Particle Flame (340 luminous golden-white particles)
+      const flameParticles = [];
+      for (let i = 0; i < 340; i++) {
+        const h = Math.random(); // 0 at wick base -> 1 at flame tip
+        const maxR = Math.sin(Math.pow(h, 0.72) * Math.PI) * 14.5 * (1 - h * 0.35);
+        const r = maxR * Math.pow(Math.random(), 0.5);
+        const angle = Math.random() * Math.PI * 2;
+        flameParticles.push({
+          h,
+          baseX: Math.cos(angle) * r,
+          baseY: CANDLE_TOP_Y - 12 - h * 54,
+          baseZ: Math.sin(angle) * r,
+          phase: Math.random() * Math.PI * 2,
+          size: 1.4 + (1 - h) * 1.4,
+          color: h < 0.35 ? '#ffffff' : h < 0.72 ? '#ffe494' : '#ff9e42'
+        });
+      }
+
+      // Graceful Curling Smoke Ribbon when flame blows out (170 particles, matching 00:02!)
+      const smokeParticles = [];
+      for (let i = 0; i < 170; i++) {
+        const s = i / 170;
+        smokeParticles.push({
+          s,
+          spreadX: (Math.random() - 0.5) * 9,
+          spreadY: (Math.random() - 0.5) * 7,
+          spreadZ: (Math.random() - 0.5) * 9,
+          phase: Math.random() * Math.PI * 2,
+          size: 1.2 + Math.random() * 1.3
+        });
+      }
+
+      // ================================================================
+      // 2. RAZOR-SHARP LARGE 3D PARTICLE TREE (Version 1 Size & Clarity)
+      // ================================================================
+      const TREE_HEIGHT = 560;
+      const TREE_BASE_Y = 268;
+      const BASE_RADIUS = 224;
+      const starCenterY = TREE_BASE_Y - TREE_HEIGHT - 22;
+
+      const particles = [];
+
+      function addParticle(homeX, homeY, homeZ, yNorm, size, colorSlot, alpha, kind) {
+        // Wide cosmic nebula position (used both for intro nebula & touch scatter!)
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const scatterDist = 180 + Math.random() * 380;
+        const sx = homeX * 1.15 + Math.sin(phi) * Math.cos(theta) * scatterDist;
+        const sy = homeY * 0.78 + Math.cos(phi) * scatterDist * 0.72;
+        const sz = homeZ * 1.15 + Math.sin(phi) * Math.sin(theta) * scatterDist;
+
+        // Spiral climb angle offset for bottom-to-top generation
+        const swirlAngle = Math.atan2(homeZ, homeX);
+
+        particles.push({
+          homeX, homeY, homeZ,
+          yNorm,
+          x: sx, y: sy, z: sz,
+          vx: 0, vy: 0, vz: 0,
+          sx, sy, sz,
+          swirlAngle,
+          size,
+          colorSlot,
+          rainbowSlot: Math.floor(Math.random() * 6),
+          phase: Math.random() * Math.PI * 2,
+          driftFreq: 0.65 + Math.random() * 1.1,
+          waveDelay: 0,
+          alpha,
+          kind
+        });
+      }
+
+      // Main layered 3D Christmas Tree Foliage (6800 crisp pinpoint particles)
+      for (let i = 0; i < 6800; i++) {
+        const u = Math.pow(Math.random(), 0.72);
+        const yNorm = 1 - u; // 0 bottom -> 1 top
+        const tiers = 7.0;
+        const tierWave = Math.sin(yNorm * Math.PI * 2 * tiers) * 0.14 + 0.08 * Math.cos(yNorm * Math.PI * tiers);
+        const maxR = Math.max(3, (1 - yNorm) * BASE_RADIUS * (1 + tierWave * (1 - yNorm * 0.55)));
+
+        const radialBias = Math.pow(Math.random(), 0.36);
+        const r = maxR * radialBias;
+        const angle = Math.random() * Math.PI * 2;
+        const droop = (r / (maxR + 1)) * 14 * (1 - yNorm);
+
+        const x = Math.cos(angle) * r;
+        const y = TREE_BASE_Y - yNorm * TREE_HEIGHT + droop;
+        const z = Math.sin(angle) * r;
+
+        const edge = r / (maxR + 0.01);
+        let slot = 1;
+        if (edge > 0.88 && Math.random() < 0.34) slot = 3;
+        else if (Math.random() < 0.42) slot = 0;
+        else if (Math.random() < 0.38) slot = 2;
+
+        addParticle(x, y, z, yNorm, 1.1 + Math.random() * 1.25 * (0.7 + 0.45 * edge), slot, 0.48 + 0.48 * edge, 'tree');
+      }
+
+      // Double Luminous Spiral Garland Ribbons (1350 crisp dots)
+      for (let i = 0; i < 1350; i++) {
+        const strand = i % 2;
+        const t = i / 1350;
+        const turns = 5.2;
+        const angle = t * Math.PI * 2 * turns + strand * Math.PI;
+        const r = Math.max(4, (1 - t) * (BASE_RADIUS + 10)) + (Math.random() - 0.5) * 8;
+        const y = TREE_BASE_Y - t * TREE_HEIGHT + (Math.random() - 0.5) * 7;
+        addParticle(
+          Math.cos(angle) * r, y, Math.sin(angle) * r, t,
+          strand === 0 ? 1.8 + Math.random() * 1.1 : 1.5 + Math.random() * 0.9,
+          strand === 0 ? 3 : 0, 0.9, 'ribbon'
+        );
+      }
+
+      // Crisp Glowing Ornament Baubles (130 micro-glow nodes)
+      for (let i = 0; i < 130; i++) {
+        const yNorm = 0.06 + Math.random() * 0.86;
+        const r = (1 - yNorm) * BASE_RADIUS * (0.95 + Math.random() * 0.11);
+        const angle = Math.random() * Math.PI * 2;
+        const y = TREE_BASE_Y - yNorm * TREE_HEIGHT;
+        addParticle(Math.cos(angle) * r, y, Math.sin(angle) * r, yNorm, 4.2 + Math.random() * 2.8, Math.random() < 0.45 ? 3 : 0, 0.86, 'ornament');
+      }
+
+      // Crisp 3D Star Topper (360 pinpoint particles)
+      const starOuter = 36;
+      const starInner = 14;
+      for (let i = 0; i < 360; i++) {
+        const spike = Math.floor(Math.random() * 10);
+        const aA = (spike / 10) * Math.PI * 2 - Math.PI / 2;
+        const aB = ((spike + 1) / 10) * Math.PI * 2 - Math.PI / 2;
+        const rA = spike % 2 === 0 ? starOuter : starInner;
+        const rB = (spike + 1) % 2 === 0 ? starOuter : starInner;
+        const lerpT = Math.random();
+        const fill = Math.pow(Math.random(), 0.5);
+
+        const x = (Math.cos(aA) * rA * (1 - lerpT) + Math.cos(aB) * rB * lerpT) * fill;
+        const y = starCenterY + (Math.sin(aA) * rA * (1 - lerpT) + Math.sin(aB) * rB * lerpT) * fill;
+        const z = (Math.random() - 0.5) * 12 * (1 - fill * 0.5);
+        addParticle(x, y, z, 1.0, 1.5 + Math.random() * 1.3, Math.random() < 0.65 ? 3 : 0, 0.95, 'star');
+      }
+
+      // Swirling Base Nebula Rings (1050 crisp pinpoint particles)
+      for (let i = 0; i < 1050; i++) {
+        const band = i % 3;
+        const r = 185 + band * 62 + (Math.random() - 0.5) * 42;
+        const angle = Math.random() * Math.PI * 2;
+        const y = TREE_BASE_Y + 14 + Math.sin(angle * 4 + band) * 6 + (Math.random() - 0.5) * 7;
+        const fade = Math.max(0.28, 1 - (r - 170) / 260);
+        addParticle(Math.cos(angle) * r, y, Math.sin(angle) * r, 0.0, 1.2 + Math.random() * 1.1, Math.random() < 0.42 ? 0 : 1, 0.62 * fade, 'ring');
+      }
+
+      // Crisp Background Snowflakes (220 tiny drifting stars)
+      const snow = [];
+      for (let i = 0; i < 220; i++) {
+        snow.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: 1.0 + Math.random() * 1.7,
+          vy: 0.00045 + Math.random() * 0.0012,
+          vx: (Math.random() - 0.5) * 0.00035,
+          phase: Math.random() * Math.PI * 2,
+          slot: Math.random() < 0.65 ? 3 : 0,
+          alpha: 0.35 + Math.random() * 0.45
+        });
+      }
+
+      // Responsive Canvas Sizing
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        viewW = sceneContainer.clientWidth || window.innerWidth;
+        viewH = sceneContainer.clientHeight || window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      // ================================================================
+      // INTRO CHOREOGRAPHY TIMELINE (Matching Reference Video 2694.mp4)
+      // 0.00 - 1.85s: Large centered particle candle burning warmly
+      // 1.85 - 2.65s: Wind blows out flame + curling smoke drifts right
+      // 2.65 - 4.05s: Candle dissolves/explodes outward into starry nebula
+      // 4.05 - 6.75s: Pink particles spiral bottom->top to build 3D tree
+      // 6.75 - 7.60s: Tree glides to resting layout, signature & UI fade in
+      // ================================================================
+      let introStartMs = performance.now();
+      let introFinished = false;
+      let uiRevealed = false;
+
+      function resetIntro() {
+        introStartMs = performance.now();
+        introFinished = false;
+        uiRevealed = false;
+        isTreeTouched = false;
+        scatterWaveStartMs = 0;
+        scatterHoldUntil = 0;
+        scatterMix = 0;
+        signaturePanel.classList.remove('revealed');
+        controlDock.classList.remove('revealed');
+        ambientGlow.classList.remove('visible');
+
+        for (let i = 0; i < candleParticles.length; i++) {
+          const cp = candleParticles[i];
+          cp.x = cp.homeX;
+          cp.y = cp.homeY;
+          cp.z = cp.homeZ;
+          cp.vx = 0;
+          cp.vy = 0;
+          cp.vz = 0;
+        }
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x = p.sx;
+          p.y = p.sy;
+          p.z = p.sz;
+          p.vx = 0;
+          p.vy = 0;
+          p.vz = 0;
+        }
+      }
+
+      replayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetIntro();
+        showToast('正在重播蜡烛开场动画');
+      });
+
+      // Dynamic Screen-Space Tree Hitbox (strictly limits scatter to tree!)
+      const treeBounds = {
+        centerX: 0,
+        topY: 0,
+        baseY: 0,
+        baseHalfW: 0,
+        starHalfW: 36
+      };
+
+      function isPointOnTree(clientX, clientY) {
+        if (!introFinished) return false;
+        const topLimit = treeBounds.topY - treeBounds.starHalfW;
+        const bottomLimit = treeBounds.baseY + 18;
+        if (clientY < topLimit || clientY > bottomLimit) return false;
+
+        const span = Math.max(1, treeBounds.baseY - treeBounds.topY);
+        const progress = Math.max(0, Math.min(1, (clientY - treeBounds.topY) / span));
+        const coneHalfW = progress * treeBounds.baseHalfW * 1.04;
+        const allowedHalfW = progress < 0.08
+          ? Math.max(treeBounds.starHalfW, coneHalfW)
+          : Math.max(16, coneHalfW);
+
+        return Math.abs(clientX - treeBounds.centerX) <= allowedHalfW;
+      }
+
+      // Cinematic Touch-Scatter & Spiral-Reassemble State
+      let isPointerDown = false;
+      let isTreeTouched = false;
+      let scatterWaveStartMs = 0;
+      let scatterHoldUntil = 0;
+      let reassembleStartMs = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let rotY = 0;
+      let rotX = 0.09;
+      let targetRotY = 0;
+      let targetRotX = 0.09;
+      let zoom = 1.0;
+      let targetZoom = 1.0;
+      let scatterMix = 0;
+
+      function triggerCinematicScatter(touchNormY) {
+        const now = performance.now();
+        scatterWaveStartMs = now;
+        applyTheme(currentThemeIndex + 1, true);
+
+        // Ripple peeling delay radiating from touch height + swirling vortex scatter impulse
+        const originY = typeof touchNormY === 'number' ? touchNormY : 0.5;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const distFromTouch = Math.abs(p.yNorm - originY);
+          p.waveDelay = distFromTouch * 320 + Math.random() * 110; // ms stagger for graceful wave!
+
+          // Generate fresh billowing nebula destination with swirling tangential curl
+          const angle = Math.atan2(p.homeZ, p.homeX) + (Math.random() - 0.5) * 1.8 + 0.9;
+          const radialBoost = 190 + Math.random() * 340;
+          const lift = (Math.random() - 0.45) * 260;
+          p.sx = p.homeX * 1.2 + Math.cos(angle) * radialBoost;
+          p.sy = p.homeY * 0.88 + lift;
+          p.sz = p.homeZ * 1.2 + Math.sin(angle) * radialBoost;
+        }
+      }
+
+      themeBadgeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!introFinished) {
+          applyTheme(currentThemeIndex + 1, true);
+          return;
+        }
+        scatterHoldUntil = performance.now() + 620;
+        triggerCinematicScatter(0.5);
+      });
+
+      sceneContainer.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        isPointerDown = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        if (isPointOnTree(e.clientX, e.clientY)) {
+          isTreeTouched = true;
+          scatterHoldUntil = performance.now() + 620; // minimum graceful scatter wave even on tap
+          const span = Math.max(1, treeBounds.baseY - treeBounds.topY);
+          const normY = 1 - Math.max(0, Math.min(1, (e.clientY - treeBounds.topY) / span));
+          triggerCinematicScatter(normY);
+        } else {
+          isTreeTouched = false;
+          sceneContainer.classList.add('dragging');
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) {
+          sceneContainer.classList.toggle('on-tree', isPointOnTree(e.clientX, e.clientY));
+          return;
+        }
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        targetRotY += dx * 0.0085;
+        targetRotX = Math.max(-0.38, Math.min(0.52, targetRotX + dy * 0.005));
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+
+      function releasePointer() {
+        if (isTreeTouched) {
+          reassembleStartMs = performance.now();
+        }
+        isPointerDown = false;
+        isTreeTouched = false;
+        sceneContainer.classList.remove('dragging');
+      }
+
+      window.addEventListener('pointerup', releasePointer);
+      window.addEventListener('pointercancel', releasePointer);
+      window.addEventListener('blur', releasePointer);
+
+      sceneContainer.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          targetZoom = Math.max(0.68, Math.min(1.55, targetZoom - e.deltaY * 0.0008));
+        },
+        { passive: false }
+      );
+
+      function clamp01(v) {
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+      }
+
+      function easeOutCubic(x) {
+        const t = clamp01(x);
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function easeInOutCubic(x) {
+        const t = clamp01(x);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      let rafId = null;
+      resetIntro();
+
+      function render(now) {
+        rafId = requestAnimationFrame(render);
+        const elapsed = (now - introStartMs) * 0.001; // seconds since intro start
+        const t = now * 0.001;
+
+        if (!uiRevealed && elapsed >= 6.45) {
+          uiRevealed = true;
+          signaturePanel.classList.add('revealed');
+          controlDock.classList.add('revealed');
+          ambientGlow.classList.add('visible');
+        }
+        if (!introFinished && elapsed >= 7.35) {
+          introFinished = true;
+        }
+
+        if (!isPointerDown) {
+          targetRotY += elapsed < 4.0 ? 0.0022 : 0.0042;
+        }
+        rotY += (targetRotY - rotY) * 0.08;
+        rotX += (targetRotX - rotX) * 0.08;
+        zoom += (targetZoom - zoom) * 0.08;
+
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        const activeTheme = COLOR_THEMES[currentThemeIndex];
+        const dots = activeTheme.dots;
+        const isRainbow = !!activeTheme.isRainbow;
+
+        const isDesktop = viewW > 768;
+        const finalCenterX = isDesktop ? viewW * 0.62 : viewW * 0.5;
+        const finalCenterY = isDesktop ? viewH * 0.54 : viewH * 0.54;
+
+        // Smoothly glide from visual center (candle + formation) to final desktop/mobile layout
+        const glideProgress = easeInOutCubic((elapsed - 6.1) / 1.35);
+        const centerX = viewW * 0.5 + (finalCenterX - viewW * 0.5) * glideProgress;
+        const centerY = viewH * 0.52 + (finalCenterY - viewH * 0.52) * glideProgress;
+
+        const baseScale = isDesktop
+          ? Math.min(viewH / 640, viewW / 920)
+          : Math.min(viewW / 460, viewH / 790);
+        const finalScale = baseScale * zoom;
+        const fov = 860;
+
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX);
+        const sinX = Math.sin(rotX);
+
+        const ringCos = Math.cos(-t * 0.18);
+        const ringSin = Math.sin(-t * 0.18);
+
+        // Update exact screen-space tree cone hitbox
+        {
+          const topY2 = starCenterY * cosX;
+          const topZ2 = starCenterY * sinX;
+          const topDepth = fov / (fov + topZ2 + 240);
+
+          const baseY2 = TREE_BASE_Y * cosX;
+          const baseZ2 = TREE_BASE_Y * sinX;
+          const baseDepth = fov / (fov + baseZ2 + 240);
+
+          treeBounds.centerX = centerX;
+          treeBounds.topY = centerY + topY2 * topDepth * finalScale;
+          treeBounds.baseY = centerY + baseY2 * baseDepth * finalScale;
+          treeBounds.baseHalfW = BASE_RADIUS * baseDepth * finalScale;
+          treeBounds.starHalfW = Math.max(24, 38 * topDepth * finalScale);
+        }
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Background snow (subtler during candle, brighter once tree appears)
+        const snowReveal = 0.3 + 0.7 * easeOutCubic((elapsed - 3.0) / 2.2);
+        for (let i = 0; i < snow.length; i++) {
+          const s = snow[i];
+          s.y += s.vy;
+          s.x += s.vx + Math.sin(t * 0.7 + s.phase) * 0.00018;
+          if (s.y > 1.04) {
+            s.y = -0.04;
+            s.x = Math.random();
+          }
+          if (s.x < -0.04) s.x = 1.04;
+          if (s.x > 1.04) s.x = -0.04;
+
+          const sx = s.x * viewW;
+          const sy = s.y * viewH;
+          const sz = s.r * (0.85 + 0.2 * Math.sin(t * 2 + s.phase));
+          ctx.globalAlpha = s.alpha * snowReveal;
+          ctx.fillStyle = dots[s.slot % dots.length];
+          ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+        }
+
+        // ============================================================
+        // INTRO PHASES 1–3: CANDLE -> WIND BLOWOUT -> NEBULA DISPERSION
+        // ============================================================
+        if (elapsed < 4.7) {
+          const candleCenterX = viewW * 0.5;
+          const candleCenterY = viewH * 0.53;
+          const candleScale = isDesktop
+            ? Math.min(viewH / 560, viewW / 800) * 1.12
+            : Math.min(viewW / 340, viewH / 640) * 1.12;
+
+          // Fade candle particles smoothly into the awakening pink tree nebula after 3.7s
+          const candleFadeOut = elapsed < 3.65 ? 1 : 1 - clamp01((elapsed - 3.65) / 1.05);
+
+          for (let i = 0; i < candleParticles.length; i++) {
+            const cp = candleParticles[i];
+            if (elapsed > 2.65 + cp.delay) {
+              // Billowing outward dispersion into cosmic nebula!
+              const dispT = clamp01((elapsed - (2.65 + cp.delay)) / 1.15);
+              const swirl = Math.sin(t * 1.5 + cp.phase) * 14 * dispT;
+              const tx = cp.nx + swirl;
+              const ty = cp.ny + Math.cos(t * 1.3 + cp.phase) * 14 * dispT;
+              const tz = cp.nz + Math.sin(t * 1.1 + cp.phase) * 14 * dispT;
+              cp.vx = (cp.vx + (tx - cp.x) * 0.045) * 0.86;
+              cp.vy = (cp.vy + (ty - cp.y) * 0.045) * 0.86;
+              cp.vz = (cp.vz + (tz - cp.z) * 0.045) * 0.86;
+              cp.x += cp.vx;
+              cp.y += cp.vy;
+              cp.z += cp.vz;
+            }
+
+            const x1 = cp.x * cosY - cp.z * sinY;
+            const z1 = cp.x * sinY + cp.z * cosY;
+            const y2 = cp.y * cosX - z1 * sinX;
+            const z2 = cp.y * sinX + z1 * cosX;
+            const depth = fov / (fov + z2 + 240);
+            if (depth <= 0.1) continue;
+
+            const sx = candleCenterX + x1 * depth * candleScale;
+            const sy = candleCenterY + y2 * depth * candleScale;
+            const sz = Math.max(0.9, cp.size * depth * candleScale);
+            const twinkle = 0.78 + 0.25 * Math.sin(t * 3.0 + cp.phase);
+
+            ctx.globalAlpha = clamp01(cp.alpha * twinkle * candleFadeOut);
+            // Shift dispersed candle dust toward soft pink as nebula blooms
+            ctx.fillStyle = elapsed > 3.1 ? dots[i % dots.length] : cp.color;
+            ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+          }
+
+          // Flame (burns 0.0 - 1.85s, wind blows right & extinguishes 1.85 - 2.22s)
+          if (elapsed < 2.25) {
+            const blowProgress = clamp01((elapsed - 1.85) / 0.38);
+            const flameScale = 1 - easeOutCubic(blowProgress);
+            const windBend = blowProgress * blowProgress * 68;
+
+            // Warm radial aura around burning flame
+            {
+              const fy = (CANDLE_TOP_Y - 34) * cosX;
+              const fz = (CANDLE_TOP_Y - 34) * sinX;
+              const depth = fov / (fov + fz + 240);
+              const fx = candleCenterX + windBend * 0.45 * depth * candleScale;
+              const fsy = candleCenterY + fy * depth * candleScale;
+              const auraR = (68 + Math.sin(t * 11) * 5) * depth * candleScale * flameScale;
+              ctx.globalAlpha = (0.58 + Math.sin(t * 9) * 0.08) * flameScale;
+              ctx.drawImage(flameHaloSprite, fx - auraR, fsy - auraR, auraR * 2, auraR * 2);
+            }
+
+            // Dancing teardrop flame particles
+            for (let i = 0; i < flameParticles.length; i++) {
+              const fp = flameParticles[i];
+              const sway = Math.sin(t * 9.5 + fp.h * 5 + fp.phase) * (2.6 + fp.h * 6.5);
+              const px = fp.baseX * flameScale + sway + windBend * fp.h;
+              const py = fp.baseY + (1 - flameScale) * fp.h * 26;
+              const pz = fp.baseZ * flameScale;
+
+              const y2 = py * cosX - pz * sinX;
+              const z2 = py * sinX + pz * cosX;
+              const depth = fov / (fov + z2 + 240);
+              const sx = candleCenterX + px * depth * candleScale;
+              const sy = candleCenterY + y2 * depth * candleScale;
+              const sz = Math.max(0.9, fp.size * depth * candleScale * flameScale);
+
+              ctx.globalAlpha = clamp01((0.95 - fp.h * 0.25) * flameScale);
+              ctx.fillStyle = fp.color;
+              ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+            }
+          }
+
+          // Curling Smoke Ribbon drifting right & upward (1.92s - 3.35s, matching 00:02!)
+          if (elapsed > 1.92 && elapsed < 3.4) {
+            const smokeAge = elapsed - 1.92;
+            const smokeAlpha = smokeAge < 0.25
+              ? smokeAge / 0.25
+              : 1 - clamp01((smokeAge - 0.55) / 0.9);
+
+            for (let i = 0; i < smokeParticles.length; i++) {
+              const sp = smokeParticles[i];
+              const progress = sp.s * clamp01(smokeAge / 0.72);
+              const driftRight = progress * (115 + smokeAge * 48);
+              const driftUp = -Math.sin(progress * Math.PI * 0.85) * 44 - smokeAge * 26;
+              const curlY = Math.sin(progress * 7.5 - smokeAge * 4.5) * 9 * progress;
+
+              const px = driftRight + sp.spreadX * (0.4 + progress * 1.4);
+              const py = CANDLE_TOP_Y - 14 + driftUp + curlY + sp.spreadY * (0.4 + progress);
+              const pz = sp.spreadZ * (0.4 + progress);
+
+              const y2 = py * cosX - pz * sinX;
+              const z2 = py * sinX + pz * cosX;
+              const depth = fov / (fov + z2 + 240);
+              const sx = candleCenterX + px * depth * candleScale;
+              const sy = candleCenterY + y2 * depth * candleScale;
+              const sz = Math.max(0.8, sp.size * depth * candleScale * (1 - sp.s * 0.35));
+
+              ctx.globalAlpha = clamp01(smokeAlpha * (1 - sp.s * 0.72) * 0.78);
+              ctx.fillStyle = sp.s < 0.25 ? '#ffe8cf' : '#dcd6e8';
+              ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+            }
+          }
+        }
+
+        // ============================================================
+        // TREE PARTICLES: NEBULA AWAKEN -> SPIRAL CLIMB -> INTERACTIVE
+        // ============================================================
+        if (elapsed >= 3.2) {
+          const nebulaFadeIn = easeOutCubic((elapsed - 3.2) / 0.9);
+          // Bottom-to-top spiral climb progress (4.05s -> 6.65s)
+          const climbProgress = clamp01((elapsed - 4.05) / 2.6);
+
+          const shouldScatter = introFinished && (isTreeTouched || now < scatterHoldUntil);
+          scatterMix += ((shouldScatter ? 1 : 0) - scatterMix) * (shouldScatter ? 0.1 : 0.075);
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+
+            if (!introFinished) {
+              // Intro Phase 3.5 -> 4: Nebula swirling -> Spiral climb bottom-to-top!
+              const particleTrigger = p.yNorm * 0.86;
+              if (climbProgress < particleTrigger) {
+                // Gently swirl in cosmic nebula cloud waiting for spiral wave
+                const swirl = Math.sin(t * p.driftFreq + p.phase) * 18;
+                const tx = p.sx + swirl;
+                const ty = p.sy + Math.cos(t * p.driftFreq + p.phase) * 18;
+                const tz = p.sz + Math.sin(t * 0.9 + p.phase) * 18;
+                p.x += (tx - p.x) * 0.06;
+                p.y += (ty - p.y) * 0.06;
+                p.z += (tz - p.z) * 0.06;
+              } else {
+                // Spiral inward & climb smoothly into exact 3D tree position!
+                const localT = clamp01((climbProgress - particleTrigger) / 0.26);
+                const ease = easeOutCubic(localT);
+                const spiralSpin = (1 - ease) * Math.PI * 2.4;
+                const spiralRadius = (1 - ease) * 135;
+
+                let tx = p.homeX;
+                let ty = p.homeY;
+                let tz = p.homeZ;
+                if (p.kind === 'ring') {
+                  const rx0 = tx * ringCos - tz * ringSin;
+                  const rz0 = tx * ringSin + tz * ringCos;
+                  tx = rx0;
+                  tz = rz0;
+                }
+
+                const targetX = tx + Math.cos(p.swirlAngle + spiralSpin) * spiralRadius;
+                const targetY = ty + (1 - ease) * 58;
+                const targetZ = tz + Math.sin(p.swirlAngle + spiralSpin) * spiralRadius;
+
+                p.x += (targetX - p.x) * 0.16;
+                p.y += (targetY - p.y) * 0.16;
+                p.z += (targetZ - p.z) * 0.16;
+              }
+            } else {
+              // Interactive Mode: Cinematic staggered wave scatter & spiral vortex convergence!
+              const waveElapsed = now - scatterWaveStartMs;
+              const particleScattering = shouldScatter && waveElapsed >= p.waveDelay;
+
+              if (particleScattering) {
+                // Swirling cosmic nebula drift while held
+                const swirl = Math.sin(t * p.driftFreq + p.phase) * 22;
+                const tx = p.sx + swirl;
+                const ty = p.sy + Math.cos(t * p.driftFreq + p.phase) * 22;
+                const tz = p.sz + Math.sin(t * 0.9 + p.phase) * 22;
+
+                // Tangential vortex curl while expanding outward
+                const curAngle = Math.atan2(p.z, p.x);
+                const curlForce = 0.85;
+                p.vx = (p.vx + (tx - p.x) * 0.042 - Math.sin(curAngle) * curlForce) * 0.86;
+                p.vy = (p.vy + (ty - p.y) * 0.042) * 0.86;
+                p.vz = (p.vz + (tz - p.z) * 0.042 + Math.cos(curAngle) * curlForce) * 0.86;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.z += p.vz;
+              } else {
+                // Graceful curved vortex convergence back into the tree
+                let tx = p.homeX;
+                let ty = p.homeY;
+                let tz = p.homeZ;
+                if (p.kind === 'ring') {
+                  const rx0 = tx * ringCos - tz * ringSin;
+                  const rz0 = tx * ringSin + tz * ringCos;
+                  tx = rx0;
+                  tz = rz0;
+                } else if (p.kind === 'tree' && (i & 3) === 0) {
+                  ty = p.homeY + Math.sin(t * 1.8 + p.phase) * 2.2;
+                }
+
+                const dx = tx - p.x;
+                const dy = ty - p.y;
+                const dz = tz - p.z;
+                const distSq = dx * dx + dy * dy + dz * dz;
+
+                // Add subtle tangential swirl as particles arc home so convergence looks fluid & magical
+                let swirlX = 0;
+                let swirlZ = 0;
+                if (distSq > 64) {
+                  const curAngle = Math.atan2(p.z, p.x);
+                  const swirlMag = Math.min(4.2, Math.sqrt(distSq) * 0.022);
+                  swirlX = -Math.sin(curAngle) * swirlMag;
+                  swirlZ = Math.cos(curAngle) * swirlMag;
+                }
+
+                p.vx = (p.vx + dx * 0.072 + swirlX) * 0.80;
+                p.vy = (p.vy + dy * 0.072) * 0.80;
+                p.vz = (p.vz + dz * 0.072 + swirlZ) * 0.80;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.z += p.vz;
+              }
+            }
+
+            // Project 3D -> 2D
+            const x1 = p.x * cosY - p.z * sinY;
+            const z1 = p.x * sinY + p.z * cosY;
+            const y2 = p.y * cosX - z1 * sinX;
+            const z2 = p.y * sinX + z1 * cosX;
+
+            const depth = fov / (fov + z2 + 240);
+            if (depth <= 0.08) continue;
+
+            const sx = centerX + x1 * depth * finalScale;
+            const sy = centerY + y2 * depth * finalScale;
+            const twinkle = 0.72 + 0.34 * Math.sin(t * 2.8 + p.phase);
+
+            if (p.kind === 'ornament') {
+              const sz = p.size * depth * finalScale * twinkle;
+              ctx.globalAlpha = Math.min(1, p.alpha * twinkle * nebulaFadeIn);
+              ctx.drawImage(activeTheme.orb, sx - sz, sy - sz, sz * 2, sz * 2);
+            } else {
+              const sz = Math.max(0.9, p.size * depth * finalScale * (1 + scatterMix * 0.16));
+              const colorIdx = isRainbow ? p.rainbowSlot : p.colorSlot;
+              ctx.globalAlpha = Math.min(1, p.alpha * twinkle * Math.min(1.1, depth * 1.05) * nebulaFadeIn);
+              ctx.fillStyle = dots[colorIdx % dots.length];
+              ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+            }
+          }
+
+          // Leading Pink Spiral Comets Climbing Upward during Phase 4 (4.05s -> 6.65s)
+          if (elapsed > 4.05 && elapsed < 6.75) {
+            const cometT = clamp01((elapsed - 4.05) / 2.55);
+            const cometAlpha = cometT < 0.88 ? 1 : (1 - cometT) / 0.12;
+            for (let c = 0; c < 3; c++) {
+              for (let trail = 0; trail < 14; trail++) {
+                const trT = Math.max(0, cometT - trail * 0.014);
+                const angle = trT * Math.PI * 2 * 5.6 + (c * Math.PI * 2) / 3;
+                const r = Math.max(6, (1 - trT) * (BASE_RADIUS + 24));
+                const py = TREE_BASE_Y - trT * TREE_HEIGHT;
+                const px = Math.cos(angle) * r;
+                const pz = Math.sin(angle) * r;
+
+                const x1 = px * cosY - pz * sinY;
+                const z1 = px * sinY + pz * cosY;
+                const y2 = py * cosX - z1 * sinX;
+                const z2 = py * sinX + z1 * cosX;
+                const depth = fov / (fov + z2 + 240);
+                if (depth <= 0.1) continue;
+
+                const sx = centerX + x1 * depth * finalScale;
+                const sy = centerY + y2 * depth * finalScale;
+                const orbSz = (12 - trail * 0.72) * depth * finalScale;
+                ctx.globalAlpha = clamp01((1 - trail / 14) * 0.82 * cometAlpha);
+                ctx.drawImage(activeTheme.orb, sx - orbSz, sy - orbSz, orbSz * 2, orbSz * 2);
+              }
+            }
+          }
+
+          // Star topper central pulsing halo (blooms when spiral reaches apex!)
+          const starReveal = easeOutCubic((elapsed - 6.2) / 0.65);
+          if (starReveal > 0.01 && scatterMix < 0.92) {
+            const y2 = starCenterY * cosX;
+            const z2 = starCenterY * sinX;
+            const depth = fov / (fov + z2 + 240);
+            const sx = centerX;
+            const sy = centerY + y2 * depth * finalScale;
+            const haloSz = (52 + Math.sin(t * 3.1) * 7) * depth * finalScale * starReveal * (1 - scatterMix * 0.4);
+            ctx.globalAlpha = (0.58 + Math.sin(t * 2.7) * 0.14) * starReveal * (1 - scatterMix);
+            ctx.drawImage(activeTheme.halo, sx - haloSz, sy - haloSz, haloSz * 2, haloSz * 2);
+          }
+        }
+
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(render);
+    })();
+  </script>
+
+</body></html>
